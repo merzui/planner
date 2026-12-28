@@ -7,8 +7,9 @@ let cfg={theme:'system',accent:'#3f6b57'};
 
 // Хранилище IndexedDB
 const dbp=new Promise((ok,no)=>{const r=indexedDB.open('planner',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const load=async()=>{const db=await dbp;return new Promise(ok=>{const r=db.transaction('kv').objectStore('kv').get('cfg');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()})};
-const save=async()=>{const db=await dbp;db.transaction('kv','readwrite').objectStore('kv').put(cfg,'cfg')};
+const load=async k=>{const db=await dbp;return new Promise(ok=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()})};
+const put=async(k,v)=>{const db=await dbp;db.transaction('kv','readwrite').objectStore('kv').put(v,k)};
+const save=()=>put('cfg',cfg);
 
 const dark=matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(){
@@ -31,15 +32,11 @@ const card=(h,body)=>`<section class="card glass"><h2>${h}</h2>${body}</section>
 function month(){
   const first=new Date(sel.getFullYear(),sel.getMonth(),1),start=monday(first);
   let h=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(n=>`<small>${n}</small>`).join('');
-  for(let i=0;i<42;i++){const d=add(start,i);h+=`<button data-day="${+d}" class="${d.getMonth()!==sel.getMonth()?'out':''}${cls(d)}">${d.getDate()}</button>`}
-  return `<div class="card glass grid">${h}</div>`+card(cap(fmt(sel,{day:'numeric',month:'long'})),'<p class="muted">Дел пока нет. Добавление появится на этапе 2.</p>');
+  for(let i=0;i<42;i++){const d=add(start,i);h+=`<button data-day="${+d}" class="${d.getMonth()!==sel.getMonth()?'out':''}${cls(d)}">${d.getDate()}${tasksOn(d).length?'<i></i>':''}</button>`}
+  return `<div class="card glass grid">${h}</div>`+dayBlock(sel);
 }
 function week(){
-  return [0,1,2,3,4,5,6].map(i=>{const d=add(monday(sel),i);return `<button class="row glass${cls(d)}" data-day="${+d}" data-open><b>${d.getDate()}</b>${cap(fmt(d,{weekday:'long'}))}</button>`}).join('');
-}
-function day(){
-  const h=new Date().getHours(),isToday=same(sel,today());
-  return `<div class="card glass">${Array.from({length:24},(_,i)=>`<div class="hour${isToday&&i===h?' cur':''}">${String(i).padStart(2,'0')}:00</div>`).join('')}</div>`;
+  return [0,1,2,3,4,5,6].map(i=>{const d=add(monday(sel),i);return `<button class="row glass${cls(d)}" data-day="${+d}" data-open><b>${d.getDate()}</b>${cap(fmt(d,{weekday:'long'}))}<span class="n">${tasksOn(d).length||''}</span></button>`}).join('');
 }
 function settings(){
   return card('Тема',seg([['system','Как в системе'],['light','Светлая'],['dark','Тёмная']],cfg.theme,'theme'))
@@ -48,7 +45,7 @@ function settings(){
 }
 
 function render(anim=''){
-  let title='Настройки',sub='';
+  let title=tab==='notes'?'Заметки':'Настройки',sub='';
   if(tab==='today'){title='Сегодня';sub=cap(fmt(today(),{weekday:'long',day:'numeric',month:'long'}))}
   if(tab==='cal'){
     if(mode==='month'){title=cap(fmt(sel,{month:'long'}));sub=String(sel.getFullYear())}
@@ -59,9 +56,10 @@ function render(anim=''){
   $('#todayBtn').hidden=tab!=='cal';
   view.className=anim;
   view.innerHTML=tab==='set'?settings():tab==='cal'
-    ?seg([['month','Месяц'],['week','Неделя'],['day','День']],mode,'mode')+{month,week,day}[mode]()
-    :card('Планы на день','<p class="muted">Пока пусто. Дела добавим на этапе 2.</p>')+card('Напоминания','<p class="muted">Появятся на этапе 3.</p>');
-  $('#pill').style.transform=`translateX(${['today','cal','set'].indexOf(tab)*100}%)`;
+    ?seg([['month','Месяц'],['week','Неделя'],['day','День']],mode,'mode')+{month,week,day:dayView}[mode]()
+    :tab==='notes'?notesView():todayView();
+  $('#fab').hidden=tab==='set';
+  $('#pill').style.transform=`translateX(${['today','cal','notes','set'].indexOf(tab)*100}%)`;
 }
 function shift(n){
   if(mode==='month'){const y=sel.getFullYear(),m=sel.getMonth()+n;sel=new Date(y,m,Math.min(sel.getDate(),new Date(y,m+1,0).getDate()))}
@@ -72,6 +70,7 @@ function shift(n){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(d.act){act(d);return}
   if(d.tab){tab=d.tab;scrollTo(0,0)}
   else if(d.mode)mode=d.mode;
   else if(d.day){sel=new Date(+d.day);if('open' in d)mode='day'}
@@ -83,12 +82,12 @@ document.addEventListener('click',e=>{
 let x=0,y=0;
 document.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{
-  if(tab!=='cal'||e.target.closest('nav,header,.seg'))return;
+  if(tab!=='cal'||e.target.closest('nav,header,.seg,input,textarea,dialog'))return;
   const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;
   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)shift(dx<0?1:-1);
 },{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 
 applyTheme();render();
-load().then(c=>{if(c){cfg={...cfg,...c};applyTheme();render()}});
+Promise.all([load('cfg'),load('data')]).then(([c,d])=>{if(c)cfg={...cfg,...c};if(d)data={...data,...d};applyTheme();render()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
