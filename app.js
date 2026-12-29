@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s);
 const view=$('#view');
-const COLORS={'Хвоя':'#3f6b57','Мох':'#6b7a3f','Песок':'#8f7750','Бронза':'#8d6239','Графит':'#56606a','Синий':'#365f91','Голубой':'#44809e'};
+const COLORS={'Хвоя':'#3f6b57','Мох':'#6b7a3f','Песок':'#8f7750','Бронза':'#8d6239','Графит':'#56606a','Синий':'#365f91','Голубой':'#44809e','Лазурь':'#2673a8','Бирюза':'#2b7d78','Ночь':'#3d4f80','Горчица':'#8f7420','Терракота':'#a35a3e','Кирпич':'#94463c','Кофе':'#6e5143'};
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 let tab='today',mode='month',sel=today();
 let cfg={theme:'system',accent:'#3f6b57'};
@@ -16,7 +16,7 @@ function applyTheme(){
   const t=cfg.theme==='system'?(dark.matches?'dark':'light'):cfg.theme;
   document.documentElement.dataset.theme=t;
   document.documentElement.style.setProperty('--accent',cfg.accent);
-  $('meta[name=theme-color]').content=t==='dark'?'#111815':'#e6ebe4';
+  $('meta[name=theme-color]').content=t==='dark'?'#0a0a0b':'#f7f8f8';
 }
 dark.addEventListener('change',applyTheme);
 
@@ -41,7 +41,7 @@ function week(){
 function settings(){
   return card('Тема',seg([['system','Как в системе'],['light','Светлая'],['dark','Тёмная']],cfg.theme,'theme'))
   +card('Акцентный цвет',`<div class="colors">${Object.entries(COLORS).map(([n,c])=>`<button class="dot${c===cfg.accent?' sel':''}" style="--c:${c}" data-color="${c}" aria-label="${n}" title="${n}"></button>`).join('')}</div>`)
-  +fileCard()+'<p class="sign">by merzui</p>';
+  +fileCard()+aboutCard()+'<p class="sign">by merzui</p>';
 }
 
 function render(anim=''){

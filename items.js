@@ -15,6 +15,9 @@ function occurs(t,ds){
   const clamp=Math.min(a.getDate(),new Date(b.getFullYear(),b.getMonth()+1,0).getDate());
   return t.repeat==='day'||(t.repeat==='week'&&a.getDay()===b.getDay())||(b.getDate()===clamp&&(t.repeat==='month'||a.getMonth()===b.getMonth()));
 }
+// одинаковые строки получают номер, переименованные сохраняют отметку
+const uniq=a=>a.map((x,i)=>{const n=a.slice(0,i).filter(y=>y===x).length;return n?x+' ('+(n+1)+')':x});
+const renamed=(a,b)=>a.length===b.length?a.map((o,i)=>[o,b[i]]).filter(([o,n])=>!b.includes(o)&&!a.includes(n)):[];
 const tasksOn=d=>data.tasks.filter(t=>occurs(t,iso(d))).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||b.prio-a.prio);
 
 function row(t,ds){
@@ -74,11 +77,12 @@ function editor(isNote,id){
     e.preventDefault();
     const f=Object.fromEntries(new FormData(e.target)),lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
     f.title=f.title.trim();
-    if(isNote){f.list=lines(f.list).map(x=>({t:x,d:!!t.list.find(i=>i.t===x)?.d}));f.upd=Date.now()}
-    else{f.subs=lines(f.subs);f.prio=+f.prio;if(!f.title)return}
+    if(isNote){const names=uniq(lines(f.list)),was=new Map(renamed(t.list.map(i=>i.t),names).map(([o,n])=>[n,o]));f.list=names.map(x=>({t:x,d:!!t.list.find(i=>i.t===(was.get(x)??x))?.d}));f.upd=Date.now()}
+    else{f.subs=uniq(lines(f.subs));f.prio=+f.prio;if(!f.title)return}
     if(old){
       // при смене повтора сохраняем отметку о выполнении
       if(!isNote&&!old.repeat!==!f.repeat)f.done={};
+      if(!isNote&&!f.done)for(const[o,n]of renamed(old.subs,f.subs))for(const k of Object.keys(old.done)){const p=k.indexOf('#');if(p>0&&k.slice(p+1)===o){old.done[k.slice(0,p+1)+n]=1;delete old.done[k]}}
       Object.assign(old,f);
     }else arr.push({...t,...f,id:uid()});
     dlg.close();commit();
