@@ -3,7 +3,7 @@ const view=$('#view');
 const COLORS={'Хвоя':'#3f6b57','Мох':'#6b7a3f','Песок':'#8f7750','Бронза':'#8d6239','Графит':'#56606a','Синий':'#365f91','Голубой':'#44809e'};
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 let tab='today',mode='month',sel=today();
-let cfg={theme:'system',accent:'#3f6b57'};
+let cfg={theme:'system',accent:'#3f6b57',url:'',code:'',pushOn:false};
 
 // Хранилище IndexedDB
 const dbp=new Promise((ok,no)=>{const r=indexedDB.open('planner',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -41,11 +41,11 @@ function week(){
 function settings(){
   return card('Тема',seg([['system','Как в системе'],['light','Светлая'],['dark','Тёмная']],cfg.theme,'theme'))
   +card('Акцентный цвет',`<div class="colors">${Object.entries(COLORS).map(([n,c])=>`<button class="dot${c===cfg.accent?' sel':''}" style="--c:${c}" data-color="${c}" aria-label="${n}" title="${n}"></button>`).join('')}</div>`)
-  +'<p class="sign">by merzui</p>';
+  +pushCard()+dataCard()+'<p class="sign">by merzui</p>';
 }
 
 function render(anim=''){
-  let title=tab==='notes'?'Заметки':'Настройки',sub='';
+  let title=tab==='notes'?'Заметки':tab==='more'?'Ещё':'Настройки',sub='';
   if(tab==='today'){title='Сегодня';sub=cap(fmt(today(),{weekday:'long',day:'numeric',month:'long'}))}
   if(tab==='cal'){
     if(mode==='month'){title=cap(fmt(sel,{month:'long'}));sub=String(sel.getFullYear())}
@@ -57,9 +57,9 @@ function render(anim=''){
   view.className=anim;
   view.innerHTML=tab==='set'?settings():tab==='cal'
     ?seg([['month','Месяц'],['week','Неделя'],['day','День']],mode,'mode')+{month,week,day:dayView}[mode]()
-    :tab==='notes'?notesView():todayView();
-  $('#fab').hidden=tab==='set';
-  $('#pill').style.transform=`translateX(${['today','cal','notes','set'].indexOf(tab)*100}%)`;
+    :tab==='notes'?notesView():tab==='more'?moreView():todayView();
+  $('#fab').hidden=tab==='set'||(tab==='more'&&(more==='focus'||more==='stats'));
+  $('#pill').style.transform=`translateX(${['today','cal','notes','more','set'].indexOf(tab)*100}%)`;
 }
 function shift(n){
   if(mode==='month'){const y=sel.getFullYear(),m=sel.getMonth()+n;sel=new Date(y,m,Math.min(sel.getDate(),new Date(y,m+1,0).getDate()))}
@@ -73,6 +73,9 @@ document.addEventListener('click',e=>{
   if(d.act){act(d);return}
   if(d.tab){tab=d.tab;scrollTo(0,0)}
   else if(d.mode)mode=d.mode;
+  else if(d.more)more=d.more;
+  else if(d.period)period=+d.period;
+  else if(d.min){focusMin=+d.min;focusMsg=''}
   else if(d.day){sel=new Date(+d.day);if('open' in d)mode='day'}
   else if(d.theme){cfg.theme=d.theme;applyTheme();save()}
   else if(d.color){cfg.accent=d.color;applyTheme();save()}
@@ -86,8 +89,8 @@ document.addEventListener('touchend',e=>{
   const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;
   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)shift(dx<0?1:-1);
 },{passive:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();tick();sync()}});
 
 applyTheme();render();
-Promise.all([load('cfg'),load('data')]).then(([c,d])=>{if(c)cfg={...cfg,...c};if(d)data={...data,...d};applyTheme();render()});
+Promise.all([load('cfg'),load('data')]).then(([c,d])=>{if(c)cfg={...cfg,...c};if(d)data={...data,...d};applyTheme();render();tick();sync()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');

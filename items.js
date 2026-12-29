@@ -6,7 +6,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const REPEAT={'':'Не повторять',day:'Каждый день',week:'Каждую неделю',month:'Каждый месяц',year:'Каждый год'};
 const PRIO=['Обычный','Важный','Срочный'];
 const doneKey=(t,ds)=>t.repeat?ds:'x';
-const commit=()=>{put('data',data);render()};
+const commit=()=>{put('data',data);render();tick();sync()};
 
 function occurs(t,ds){
   if(!t.repeat)return t.date===ds;
@@ -26,7 +26,7 @@ function row(t,ds){
   +t.subs.map((s,i)=>`<div class="task sub${t.done[k+'#'+s]?' done':''}" style="--c:${t.color}"><button class="check" data-act="sub" data-id="${t.id}" data-ds="${ds}" data-s="${i}" aria-label="Подзадача" aria-pressed="${!!t.done[k+'#'+s]}"></button><span>${esc(s)}</span></div>`).join('');
 }
 const list=(d,arr=tasksOn(d))=>arr.map(t=>row(t,iso(d))).join('')||'<p class="muted">Дел нет. Нажмите «+», чтобы добавить.</p>';
-const dayNote=d=>card('Заметка дня',`<textarea data-daynote="${iso(d)}" rows="3" placeholder="Что запомнить об этом дне">${esc(data.days[iso(d)])}</textarea>`);
+const dayNote=d=>card('Заметка дня',`<textarea data-daynote="${iso(d)}" rows="3" placeholder="Что запомнить об этом дне">${esc(data.days[iso(d)])}</textarea>`)+moodCard(d);
 const dayBlock=d=>card(cap(fmt(d,{day:'numeric',month:'long'})),list(d))+dayNote(d);
 
 function dayView(){
@@ -42,7 +42,7 @@ function todayView(){
   const d=today(),all=tasksOn(d),n=all.filter(t=>t.done[doneKey(t,iso(d))]).length,old=overdue().length;
   return card('Прогресс дня',`<div class="bar"><i style="width:${all.length?n/all.length*100:0}%"></i></div><p class="muted">Выполнено ${n} из ${all.length}</p>`)
   +(old?card('Невыполненное: '+old,overdue().map(t=>row(t,t.date)).join('')+'<button class="btn" data-act="move">Перенести на сегодня</button>'):'')
-  +card('Планы на день',list(d))+dayNote(d)+card('Напоминания','<p class="muted">Появятся на этапе 3.</p>');
+  +card('Планы на день',list(d))+dayNote(d)+remindersCard();
 }
 
 function noteList(){
