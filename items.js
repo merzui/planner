@@ -6,7 +6,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const REPEAT={'':'Не повторять',day:'Каждый день',week:'Каждую неделю',month:'Каждый месяц',year:'Каждый год'};
 const PRIO=['Обычный','Важный','Срочный'];
 const doneKey=(t,ds)=>t.repeat?ds:'x';
-const commit=()=>{put('data',data);render();tick();sync()};
+const commit=()=>{put('data',data);render()};
 
 function occurs(t,ds){
   if(!t.repeat)return t.date===ds;
@@ -42,7 +42,7 @@ function todayView(){
   const d=today(),all=tasksOn(d),n=all.filter(t=>t.done[doneKey(t,iso(d))]).length,old=overdue().length;
   return card('Прогресс дня',`<div class="bar"><i style="width:${all.length?n/all.length*100:0}%"></i></div><p class="muted">Выполнено ${n} из ${all.length}</p>`)
   +(old?card('Невыполненное: '+old,overdue().map(t=>row(t,t.date)).join('')+'<button class="btn" data-act="move">Перенести на сегодня</button>'):'')
-  +card('Планы на день',list(d))+moodCard()+dayNote(d)+remindersCard();
+  +card('Планы на день',list(d))+dayNote(d);
 }
 
 function noteList(){
