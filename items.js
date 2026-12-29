@@ -25,7 +25,7 @@ function row(t,ds){
   let time=t.time;
   if(time&&t.dur){const[h,m]=time.split(':').map(Number),e=(h*60+m+ +t.dur)%1440;time+='–'+String(e/60|0).padStart(2,'0')+':'+String(e%60).padStart(2,'0')}
   const meta=[time,esc(t.cat),t.prio?PRIO[t.prio]:'',t.repeat?REPEAT[t.repeat]:''].filter(Boolean).join(', ');
-  return `<div class="task${t.done[k]?' done':''}" style="--c:${t.color}"><button class="check" data-act="check" data-id="${t.id}" data-ds="${ds}" aria-label="Выполнено" aria-pressed="${!!t.done[k]}"></button><button class="body" data-act="edit" data-id="${t.id}"><b>${esc(t.title)}</b><small>${meta}</small></button></div>`
+  return `<div class="task${t.done[k]?' done':''}" style="--c:${t.color}"><button class="check" data-act="check" data-id="${t.id}" data-ds="${ds}" aria-label="Выполнено" aria-pressed="${!!t.done[k]}"></button><button class="body" data-act="edit" data-id="${t.id}"><b>${esc(t.title)}</b><small>${meta}</small>${t.desc?`<small class="desc">${esc(t.desc)}</small>`:''}</button></div>`
   +t.subs.map((s,i)=>`<div class="task sub${t.done[k+'#'+s]?' done':''}" style="--c:${t.color}"><button class="check" data-act="sub" data-id="${t.id}" data-ds="${ds}" data-s="${i}" aria-label="Подзадача" aria-pressed="${!!t.done[k+'#'+s]}"></button><span>${esc(s)}</span></div>`).join('');
 }
 const list=(d,arr=tasksOn(d))=>arr.map(t=>row(t,iso(d))).join('')||'<p class="muted">Дел нет. Нажмите «+», чтобы добавить.</p>';
@@ -63,11 +63,11 @@ const options=(o,cur)=>Object.entries(o).map(([v,n])=>`<option value="${v}"${Str
 
 function editor(isNote,id){
   const arr=isNote?data.notes:data.tasks,old=arr.find(i=>i.id===id);
-  const t=old||(isNote?{title:'',text:'',list:[],pin:false}:{title:'',date:iso(tab==='cal'?sel:today()),time:'',dur:'',repeat:'',cat:'',color:cfg.accent,prio:0,subs:[],done:{}});
+  const t=old||(isNote?{title:'',text:'',list:[],pin:false}:{title:'',desc:'',date:iso(tab==='cal'?sel:today()),time:'',dur:'',repeat:'',cat:'',color:cfg.accent,prio:0,subs:[],done:{}});
   const title=field('Название',`<input name="title" value="${esc(t.title)}" ${isNote?'':'required'} autocomplete="off">`);
   const body=isNote
     ?field('Текст',`<textarea name="text" rows="5">${esc(t.text)}</textarea>`)+field('Чек-лист, по пункту на строке',`<textarea name="list" rows="4">${esc(t.list.map(i=>i.t).join('\n'))}</textarea>`)
-    :field('Дата',`<input type="date" name="date" value="${t.date}" required>`)
+    :field('Описание',`<textarea name="desc" rows="3" placeholder="Место встречи, что взять, уточнения">${esc(t.desc)}</textarea>`)+field('Дата',`<input type="date" name="date" value="${t.date}" required>`)
     +`<div class="two">${field('Время',`<input type="time" name="time" value="${t.time}">`)}${field('Длительность',`<select name="dur">${options({'':'Не указана',15:'15 мин',30:'30 мин',60:'1 час',90:'1,5 часа',120:'2 часа',180:'3 часа'},t.dur)}</select>`)}${field('Повтор',`<select name="repeat">${options(REPEAT,t.repeat)}</select>`)}${field('Приоритет',`<select name="prio">${options(PRIO,t.prio)}</select>`)}</div>`
     +field('Категория',`<input name="cat" list="cats" value="${esc(t.cat)}" placeholder="Учёба, дом, спорт"><datalist id="cats">${[...new Set(data.tasks.map(i=>i.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`)
     +`<div class="colors">${Object.entries(COLORS).map(([n,c])=>`<input type="radio" name="color" value="${c}" class="dot" style="--c:${c}" aria-label="${n}"${c===t.color?' checked':''}>`).join('')}</div>`
@@ -76,7 +76,7 @@ function editor(isNote,id){
   dlg.querySelector('form').onsubmit=e=>{
     e.preventDefault();
     const f=Object.fromEntries(new FormData(e.target)),lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
-    f.title=f.title.trim();
+    f.title=f.title.trim();if(!isNote)f.desc=f.desc.trim();
     if(isNote){const names=uniq(lines(f.list)),was=new Map(renamed(t.list.map(i=>i.t),names).map(([o,n])=>[n,o]));f.list=names.map(x=>({t:x,d:!!t.list.find(i=>i.t===(was.get(x)??x))?.d}));f.upd=Date.now()}
     else{f.subs=uniq(lines(f.subs));f.prio=+f.prio;if(!f.title)return}
     if(old){
