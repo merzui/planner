@@ -41,7 +41,7 @@ function week(){
 function settings(){
   return card('Тема',seg([['system','Как в системе'],['light','Светлая'],['dark','Тёмная']],cfg.theme,'theme'))
   +card('Акцентный цвет',`<div class="colors">${Object.entries(COLORS).map(([n,c])=>`<button class="dot${c===cfg.accent?' sel':''}" style="--c:${c}" data-color="${c}" aria-label="${n}" title="${n}"></button>`).join('')}</div>`)
-  +pushCard()+dataCard()+'<p class="sign">by merzui</p>';
+  +fileCard()+pushCard()+'<p class="sign">by merzui</p>';
 }
 
 function render(anim=''){
@@ -55,10 +55,10 @@ function render(anim=''){
   $('#title').textContent=title;$('#sub').textContent=sub;
   $('#todayBtn').hidden=tab!=='cal';
   view.className=anim;
-  view.innerHTML=tab==='set'?settings():tab==='cal'
+  view.innerHTML=tab==='set'?settings():tab==='more'?moreView():tab==='cal'
     ?seg([['month','Месяц'],['week','Неделя'],['day','День']],mode,'mode')+{month,week,day:dayView}[mode]()
-    :tab==='notes'?notesView():tab==='more'?moreView():todayView();
-  $('#fab').hidden=tab==='set'||(tab==='more'&&(more==='focus'||more==='stats'));
+    :tab==='notes'?notesView():todayView();
+  $('#fab').hidden=tab==='set'||tab==='more';
   $('#pill').style.transform=`translateX(${['today','cal','notes','more','set'].indexOf(tab)*100}%)`;
 }
 function shift(n){
@@ -73,9 +73,7 @@ document.addEventListener('click',e=>{
   if(d.act){act(d);return}
   if(d.tab){tab=d.tab;scrollTo(0,0)}
   else if(d.mode)mode=d.mode;
-  else if(d.more)more=d.more;
-  else if(d.period)period=+d.period;
-  else if(d.min){focusMin=+d.min;focusMsg=''}
+  else if(d.page)page=d.page;
   else if(d.day){sel=new Date(+d.day);if('open' in d)mode='day'}
   else if(d.theme){cfg.theme=d.theme;applyTheme();save()}
   else if(d.color){cfg.accent=d.color;applyTheme();save()}
