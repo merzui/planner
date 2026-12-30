@@ -45,7 +45,8 @@ function settings(){
 }
 
 function render(anim=''){
-  let title=tab==='notes'?'Заметки':'Настройки',sub='';
+  dropMap();
+  let title=tab==='notes'?'Заметки':tab==='map'?'Карта':'Настройки',sub='';
   if(tab==='today'){title='Сегодня';sub=cap(fmt(today(),{weekday:'long',day:'numeric',month:'long'}))}
   if(tab==='cal'){
     if(mode==='month'){title=cap(fmt(sel,{month:'long'}));sub=String(sel.getFullYear())}
@@ -55,11 +56,12 @@ function render(anim=''){
   $('#title').textContent=title;$('#sub').textContent=sub;
   $('#todayBtn').hidden=tab!=='cal';
   view.className=anim;
-  view.innerHTML=tab==='set'?settings():tab==='cal'
+  view.innerHTML=tab==='set'?settings():tab==='map'?mapView():tab==='cal'
     ?seg([['month','Месяц'],['week','Неделя'],['day','День']],mode,'mode')+{month,week,day:dayView}[mode]()
     :tab==='notes'?notesView():todayView();
-  $('#fab').hidden=tab==='set';
-  $('#pill').style.transform=`translateX(${['today','cal','notes','set'].indexOf(tab)*100}%)`;
+  $('#fab').hidden=tab==='set'||tab==='map';
+  if(tab==='map')initMap();
+  $('#pill').style.transform=`translateX(${['today','cal','notes','map','set'].indexOf(tab)*100}%)`;
 }
 function shift(n){
   if(mode==='month'){const y=sel.getFullYear(),m=sel.getMonth()+n;sel=new Date(y,m,Math.min(sel.getDate(),new Date(y,m+1,0).getDate()))}

@@ -8,6 +8,7 @@ function exportData(){
   setTimeout(()=>URL.revokeObjectURL(a.href),10000);
   fileMsg='Файл сохранён в «Загрузки».';render();
 }
+const cleanPlace=p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180?{lat:p.lat,lng:p.lng,name:typeof p.name==='string'?p.name:'',icon:Object.keys(ICONS).includes(p.icon)?p.icon:'pin',color:Object.values(COLORS).includes(p.color)?p.color:''}:null;
 // приводим всё из файла к нужным типам, чтобы кривой файл не ломал приложение
 function clean(d){
   const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},arr=x=>Array.isArray(x)?x:[];
@@ -17,7 +18,7 @@ function clean(d){
     ...obj(d),
     tasks:arr(d.tasks).map(obj).filter(t=>str(t.title)).map(t=>({id:id(t.id),title:t.title,desc:str(t.desc),date:date(t.date),
       time:ok(t.time,/^\d\d:\d\d$/,''),dur:+t.dur||'',repeat:Object.keys(REPEAT).includes(t.repeat)?t.repeat:'',cat:str(t.cat),
-      color:ok(t.color,/^#[0-9a-f]{6}$/i,cfg.accent),prio:[1,2].includes(+t.prio)?+t.prio:0,subs:arr(t.subs).filter(str),done:obj(t.done)})),
+      color:ok(t.color,/^#[0-9a-f]{6}$/i,cfg.accent),prio:[1,2].includes(+t.prio)?+t.prio:0,subs:arr(t.subs).filter(str),place:cleanPlace(t.place),done:obj(t.done)})),
     notes:arr(d.notes).map(obj).map(n=>({id:id(n.id),title:str(n.title),text:str(n.text),pin:!!n.pin,upd:+n.upd||0,
       list:arr(n.list).map(obj).map(i=>({t:str(i.t),d:!!i.d}))})),
     days:Object.fromEntries(Object.entries(obj(d.days)).filter(([k,v])=>/^\d{4}-\d\d-\d\d$/.test(k)&&str(v)))
