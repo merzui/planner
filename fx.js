@@ -42,7 +42,7 @@ window.addEventListener('click',e=>{
   setTimeout(()=>{
     const el=b.isConnected?b:$(sel);if(!el)return;
     jelly(el.matches('nav button')?el.querySelector('svg'):el);
-    if(el.matches('nav button'))$('#pill').animate([{scale:'1'},{scale:'1.18 .86',offset:.4},{scale:'1'}],{duration:420,easing:'ease-out'});
+    if(el.matches('nav button'))$('#pill').animate([{scale:'1'},{scale:'.9 1',offset:.4},{scale:'1'}],{duration:420,easing:'ease-out'});
   },0);
 },true);
 
