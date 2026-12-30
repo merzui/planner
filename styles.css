@@ -161,3 +161,16 @@ nav.glass{box-shadow:inset 0 1px 0 var(--edge),inset 0 -1px 0 rgba(255,255,255,.
 main>.muted,#list>.muted{text-align:center;padding:36px 20px}
 .timeline .card::before{box-shadow:0 0 0 4px var(--bg)}
 .timeline .card:first-child::before{box-shadow:0 0 0 4px var(--bg),0 0 0 7px color-mix(in srgb,var(--accent) 35%,transparent)}
+/* новогоднее */
+#snow{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#snow[hidden]{display:none}
+.lights{position:absolute;left:-5px;top:-5px;fill:none;stroke:none;pointer-events:none;overflow:visible}
+.lights rect,.lights path{stroke:#3f6b57;stroke-width:1.4;opacity:.7}
+.lights circle{stroke:none;filter:drop-shadow(0 0 3px currentColor)}
+#garland{position:absolute;left:0;top:env(safe-area-inset-top,0px)}
+.spark{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:99}
+.ny-card b{display:block}
+:root[data-ny=on] .card,:root[data-ny=on] .row,:root[data-ny=on] .oval{position:relative}
+:root[data-ny=on] .card::after,:root[data-ny=on] .row::after,:root[data-ny=on] .oval::after{content:"";position:absolute;left:20px;right:20px;top:-6px;height:15px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 7C8 1 20 0 34 3C50 0 66 1 80 4C98 0 120 0 136 4C152 1 172 0 186 3C194 3 198 5 200 7C192 9 186 8 180 8C176 15 168 15 166 8C150 7 140 10 124 8C120 13 112 12 110 8C90 7 76 11 60 8C56 16 46 16 44 8C30 7 16 10 0 7Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(60,100,150,.3))}
+:root[data-motion=full] .lights circle{animation:twinkle 1.4s ease-in-out var(--d) infinite alternate}
+@keyframes twinkle{to{opacity:.35}}
