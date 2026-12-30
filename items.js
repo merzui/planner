@@ -80,15 +80,25 @@ function editor(isNote,id){
     if(isNote){const names=uniq(lines(f.list)),was=new Map(renamed(t.list.map(i=>i.t),names).map(([o,n])=>[n,o]));f.list=names.map(x=>({t:x,d:!!t.list.find(i=>i.t===(was.get(x)??x))?.d}));f.upd=Date.now()}
     else{f.subs=uniq(lines(f.subs));f.prio=+f.prio;if(!f.title)return}
     if(old){
-      // при смене повтора сохраняем отметку о выполнении
-      if(!isNote&&!old.repeat!==!f.repeat)f.done={};
-      if(!isNote&&!f.done)for(const[o,n]of renamed(old.subs,f.subs))for(const k of Object.keys(old.done)){const p=k.indexOf('#');if(p>0&&k.slice(p+1)===o){old.done[k.slice(0,p+1)+n]=1;delete old.done[k]}}
+      // при смене повтора историю не стираем, а отметку текущей даты переносим
+      if(!isNote&&!old.repeat!==!f.repeat){
+        const from=old.repeat?f.date:'x',to=f.repeat?f.date:'x',is=(k,p)=>k===p||k.startsWith(p+'#');
+        for(const k of Object.keys(old.done))if(is(k,to))delete old.done[k];
+        for(const k of Object.keys(old.done))if(is(k,from))old.done[to+k.slice(from.length)]=1;
+      }
+      if(!isNote)for(const[o,n]of renamed(old.subs,f.subs))for(const k of Object.keys(old.done)){const p=k.indexOf('#');if(p>0&&k.slice(p+1)===o){old.done[k.slice(0,p+1)+n]=1;delete old.done[k]}}
       Object.assign(old,f);
     }else arr.push({...t,...f,id:uid()});
     dlg.close();commit();
   };
   dlg.showModal();
 }
+
+// тап по затемнению закрывает только тексты, а не редактор с набранным
+dlg.addEventListener('click',e=>{
+  const r=dlg.getBoundingClientRect();
+  if(e.target===dlg&&!dlg.querySelector('form')&&(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right))dlg.close();
+});
 
 function toast(){
   let el=$('#toast');
