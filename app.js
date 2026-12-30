@@ -41,7 +41,7 @@ function week(){
 function settings(){
   return card('Тема',seg([['system','Как в системе'],['light','Светлая'],['dark','Тёмная']],cfg.theme,'theme'))
   +card('Акцентный цвет',`<div class="colors">${Object.entries(COLORS).map(([n,c])=>`<button class="dot${c===cfg.accent?' sel':''}" style="--c:${c}" data-color="${c}" aria-label="${n}" title="${n}"></button>`).join('')}</div>`)
-  +fxCard()+fileCard()+aboutCard()+'<p class="sign">by merzui</p>';
+  +fxCard()+fileCard()+aboutCard()+`<p class="sign">by merzui, v${LOG[0][0]}</p>`;
 }
 
 function render(anim=''){
@@ -88,7 +88,7 @@ document.addEventListener('touchend',e=>{
   const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;
   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)shift(dx<0?1:-1);
 },{passive:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.activeElement?.matches('main input,main textarea'))render()});
 
 applyTheme();render();
 Promise.all([load('cfg'),load('data')]).then(([c,d])=>{if(c)cfg={...cfg,...c};if(d)data={...data,...d};applyTheme();render()});

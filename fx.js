@@ -42,6 +42,7 @@ window.addEventListener('click',e=>{
   setTimeout(()=>{
     const el=b.isConnected?b:$(sel);if(!el)return;
     jelly(el.matches('nav button')?el.querySelector('svg'):el);
+    if(el.matches('.done .check'))el.animate([{backgroundSize:'4px'},{backgroundSize:'18px'}],{duration:350,easing:'cubic-bezier(.3,1.8,.5,1)'});
     if(el.matches('nav button'))$('#pill').animate([{scale:'1'},{scale:'.9 1',offset:.4},{scale:'1'}],{duration:420,easing:'ease-out'});
   },0);
 },true);

@@ -69,7 +69,7 @@ picker.addEventListener('close',()=>{pickMap?.remove();pickMap=null});
 
 // Вкладка «Карта»
 let tabMap,focusId=null,mapAt=null;
-const placed=()=>data.tasks.filter(t=>t.place&&(t.repeat||!t.done.x)).sort((a,b)=>a.date.localeCompare(b.date));
+const placed=()=>data.tasks.filter(t=>t.place&&(t.id===focusId||t.repeat||!t.done.x)).sort((a,b)=>a.date.localeCompare(b.date));
 const when=t=>t.repeat?REPEAT[t.repeat]:fmt(new Date(t.date+'T00:00'),{day:'numeric',month:'long'})+(t.time?', '+t.time:'');
 const mapView=()=>`<div id="bigmap" class="map glass"></div><button class="btn wide" data-act="me">Моё местоположение</button>`
   +(placed().map(t=>`<button class="row glass" data-act="focus" data-id="${t.id}"><span class="chip" style="--c:${tint(t.place)}"><i>${svg(t.place.icon)}</i></span><span class="body"><b>${esc(t.title)}</b><small>${esc([t.place.name,when(t)].filter(Boolean).join(', '))}</small></span></button>`).join('')

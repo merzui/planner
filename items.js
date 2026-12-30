@@ -43,7 +43,7 @@ function dayView(){
 const overdue=()=>data.tasks.filter(t=>!t.repeat&&t.date<iso(today())&&!t.done.x);
 function todayView(){
   const d=today(),all=tasksOn(d),n=all.filter(t=>t.done[doneKey(t,iso(d))]).length,old=overdue().length;
-  return card('Прогресс дня',`<div class="bar"><i style="width:${all.length?n/all.length*100:0}%"></i></div><p class="muted">Выполнено ${n} из ${all.length}</p>`)
+  return card('Прогресс дня',`<div class="bar"><i style="width:${all.length?n/all.length*100:0}%"></i></div><p class="muted">${all.length&&n===all.length?'Всё сделано, можно выдыхать!':`Выполнено ${n} из ${all.length}`}</p>`)
   +(old?card('Невыполненное: '+old,overdue().map(t=>row(t,t.date)).join('')+'<button class="btn" data-act="move">Перенести на сегодня</button>'):'')
   +card('Планы на день',list(d))+dayNote(d);
 }
@@ -79,6 +79,7 @@ function editor(isNote,id){
     f.title=f.title.trim();if(!isNote){f.desc=f.desc.trim();f.place=f.place?JSON.parse(f.place):null}
     if(isNote){const names=uniq(lines(f.list)),was=new Map(renamed(t.list.map(i=>i.t),names).map(([o,n])=>[n,o]));f.list=names.map(x=>({t:x,d:!!t.list.find(i=>i.t===(was.get(x)??x))?.d}));f.upd=Date.now()}
     else{f.subs=uniq(lines(f.subs));f.prio=+f.prio;if(!f.title)return}
+    if(isNote&&!old&&!f.title&&!f.text.trim()&&!f.list.length){dlg.close();return}
     if(old){
       // при смене повтора историю не стираем, а отметку текущей даты переносим
       if(!isNote&&!old.repeat!==!f.repeat){
