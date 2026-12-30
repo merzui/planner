@@ -41,7 +41,7 @@ function week(){
 function settings(){
   return card('Тема',seg([['system','Как в системе'],['light','Светлая'],['dark','Тёмная']],cfg.theme,'theme'))
   +card('Акцентный цвет',`<div class="colors">${Object.entries(COLORS).map(([n,c])=>`<button class="dot${c===cfg.accent?' sel':''}" style="--c:${c}" data-color="${c}" aria-label="${n}" title="${n}"></button>`).join('')}</div>`)
-  +fileCard()+aboutCard()+'<p class="sign">by merzui</p>';
+  +fxCard()+fileCard()+aboutCard()+'<p class="sign">by merzui</p>';
 }
 
 function render(anim=''){

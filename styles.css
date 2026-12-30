@@ -130,3 +130,28 @@ a.oval{color:#fff;box-shadow:0 6px 18px var(--shadow)}
 .oval small{font-weight:400;opacity:.85}
 .copy{display:block;margin:4px auto 12px;padding:8px;font-size:13px;text-decoration:underline}
 .row .body b{font-size:16px}
+/* стекло получше */
+.glass,.btn{-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%)}
+.card.glass,.row.glass{background-image:linear-gradient(135deg,rgba(255,255,255,.22),transparent 38%,transparent 72%,rgba(255,255,255,.08))}
+:root[data-theme=dark] .card.glass,:root[data-theme=dark] .row.glass{background-image:linear-gradient(135deg,rgba(255,255,255,.08),transparent 38%,transparent 72%,rgba(255,255,255,.03))}
+nav.glass{box-shadow:inset 0 1px 0 var(--edge),inset 0 -1px 0 rgba(255,255,255,.18),0 10px 30px var(--shadow)}
+/* стекло выключено */
+:root[data-glass=off]{--glass:#fff}
+:root[data-glass=off][data-theme=dark]{--glass:#1a1b1d}
+:root[data-glass=off] *,:root[data-glass=off] *::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root[data-glass=off] .card.glass,:root[data-glass=off] .row.glass{background-image:none}
+/* анимации */
+.done .check{position:relative;box-shadow:none}
+.done .check::after{content:"";position:absolute;left:9px;top:5px;width:6px;height:12px;border:solid #fff;border-width:0 2px 2px 0;rotate:45deg}
+:root[data-motion=full] main.enter>*{animation:rise .5s cubic-bezier(.2,1.2,.4,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
+:root[data-motion=less] main.enter{animation:fade .25s ease}
+:root[data-motion=full] .done .check::after{animation:tick .35s cubic-bezier(.3,1.8,.5,1)}
+:root[data-motion=full] #toast:not([hidden]){animation:rise .35s cubic-bezier(.2,1.3,.4,1)}
+:root[data-motion=full] #fab:active{rotate:90deg}
+#fab{transition:transform .15s,rotate .3s}
+:root[data-motion=less] .next,:root[data-motion=less] .prev{animation-name:fade}
+:root[data-motion=less] #pill{transition-timing-function:ease}
+:root[data-motion=off] *{animation:none!important;transition:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.96)}}
+@keyframes fade{from{opacity:0}}
+@keyframes tick{from{opacity:0;scale:.2}}

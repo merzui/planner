@@ -22,7 +22,8 @@ function makeMap(el,center,zoom){
   const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,referrerPolicy:'strict-origin-when-cross-origin',attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
   tiles.once('tileerror',()=>el.classList.add('nonet'));
   tiles.on('tileload',()=>el.classList.remove('nonet'));
-  setTimeout(()=>m.invalidateSize(),350); // после анимации появления
+  const timer=setTimeout(()=>m.invalidateSize(),350); // после анимации появления
+  m.on('unload',()=>clearTimeout(timer));
   return m;
 }
 const locate=m=>{
